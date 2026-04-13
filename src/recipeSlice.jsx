@@ -1,6 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 
-// API call
 export const fetchRecipes = createAsyncThunk(
   "recipes/fetchRecipes",
   async function (searchText) {
@@ -16,10 +15,26 @@ const recipeSlice = createSlice({
   name: "recipes",
   initialState: {
     list: [],
+    favorites: [],
     loading: false,
     error: null
   },
-  reducers: {},
+  reducers: {
+    addToFavorites: function (state, action) {
+      const recipe = action.payload;
+      if (!state.favorites.find((fav) => fav.idMeal === recipe.idMeal)) {
+        state.favorites.push(recipe);
+      }
+    },
+    removeFromFavorites: function (state, action) {
+      const recipeId = action.payload;
+      state.favorites = state.favorites.filter((fav) => fav.idMeal !== recipeId);
+    },
+    clearRecipes: function (state) {
+      state.list = [];
+      state.error = null;
+    }
+  },
   extraReducers: function (builder) {
     builder
       .addCase(fetchRecipes.pending, function (state) {
@@ -36,5 +51,7 @@ const recipeSlice = createSlice({
       });
   }
 });
+
+export const { addToFavorites, removeFromFavorites, clearRecipes } = recipeSlice.actions;
 
 export default recipeSlice.reducer;
